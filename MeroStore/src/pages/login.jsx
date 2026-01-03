@@ -1,70 +1,77 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { loginSuccess } from "../redux/slices/authSlice";
 import "./login.css";
-import {toast} from "react-toastify";
 
 const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  console.log("user", user);
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-    const navigate = useNavigate();
-    const dispatch = useDispatch();
-    const user = useSelector((state) => state.auth.user);
+    if (!user) {
+      alert("No user found, Please Sign Up first!");
+      return;
+    }
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+    if (email !== user.email) {
+      alert("Email does not match!");
+      return;
+    }
 
-        if (!user) {
-            toast.error("No user found, Please Sign Up first!");
-            return;
-        }
+    if (password !== user.password) {
+      alert("Password does not match!");
+      return;
+    }
 
-        if (email !== user.email) {
-            toast.error("Email does not match!");
-            return;
-        }
+    dispatch(loginSuccess());
 
-        if (password !== user.password) {
-            toast.error("Password does not match!");
-            return;
-        }
+    alert("Login Successful!");
+    navigate("/home");
 
-        dispatch(loginSuccess());
+    setEmail("");
+    setPassword("");
+  };
 
-        toast.success("Login Successful!");
-        navigate("/home");
+  return (
+    <div className="main-box">
+      <div className="form-container">
+        <h2>Welcome Back to Your Account</h2>
 
-        setEmail("");
-        setPassword("");
-    };
+        <form onSubmit={handleSubmit} id="loginForm">
+          <label>Email</label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-    return (
-        <div className="main-box">
-            <div className="form-container">
+          <label>Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-                <h2>Welcome Back to Your Account</h2>
+          <button className="logn-btn">Login</button>
 
-                <form onSubmit={handleSubmit} id="loginForm">
-
-                    <label>Email</label>
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-
-                    <label>Password</label>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-
-                    <button className="logn-btn">Login</button>
-
-                    <div className="signup-link">
-                        <p>Don't have an account? <a href="/signup">Sign Up</a></p>
-                    </div>
-
-                </form>
-            </div>
-        </div>
-    );
+          <div className="signup-link">
+            <p>
+              Don't have an account? <a href="/signup">Sign Up</a>
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
 };
 
 export default Login;
